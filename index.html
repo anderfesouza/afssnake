@@ -330,6 +330,55 @@
         });
       }
     };
+
+    const GameLoop = {
+      interval: 100,
+      lastTick: 0,
+      rafId: null,
+      running: false,
+
+      start() {
+        this.running  = true;
+        this.lastTick = performance.now();
+        this.rafId    = requestAnimationFrame(ts => this._loop(ts));
+      },
+
+      stop() {
+        this.running = false;
+        if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      },
+
+      setSpeed(ms) { this.interval = ms; },
+
+      _loop(now) {
+        if (!this.running) return;
+        if (now - this.lastTick >= this.interval) {
+          GameState.tick();
+          this.lastTick = now;
+          if (GameState.phase === 'gameover') {
+            Renderer.draw(GameState);
+            UI.showGameOver();
+            this.stop();
+            return;
+          }
+          if (GameState.phase === 'won') {
+            Renderer.draw(GameState);
+            UI.showGameOver();
+            this.stop();
+            return;
+          }
+        }
+        Renderer.draw(GameState);
+        UI.updateScore();
+        this.rafId = requestAnimationFrame(ts => this._loop(ts));
+      }
+    };
+
+    // Temporary stub — replaced in Task 6
+    const UI = {
+      showGameOver() {},
+      updateScore() {}
+    };
   </script>
 </body>
 </html>
