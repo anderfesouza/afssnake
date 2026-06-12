@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      color: rgba(255,255,255,0.8);
+      font-family: 'Inter', system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #fff;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      width: 400px;
+      max-width: 100%;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      line-height: 0;
+    }
+
+    canvas {
+      display: block;
+      border-radius: 8px;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(22, 33, 62, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 8px;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .overlay h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #e94560;
+    }
+
+    .overlay p { font-size: 0.95rem; }
+
+    .difficulty {
+      display: flex;
+      gap: 8px;
+    }
+
+    .diff-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.6);
+      padding: 6px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+
+    .diff-btn:hover {
+      border-color: rgba(255,255,255,0.5);
+      color: rgba(255,255,255,0.9);
+    }
+
+    .diff-btn.active {
+      background: #e94560;
+      border-color: #e94560;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.7);
+      padding: 8px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      border-color: rgba(255,255,255,0.6);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: #e94560;
+      border-color: #e94560;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #d63050;
+      border-color: #d63050;
+    }
+
+    .mobile-controls { display: none; }
+
+    .d-pad {
+      display: grid;
+      grid-template-columns: 60px 60px 60px;
+      grid-template-rows: 60px 60px;
+      gap: 6px;
+    }
+
+    .d-pad button {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.8);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 48px;
+      transition: background 0.1s;
+    }
+
+    .d-pad button:active { background: rgba(233,69,96,0.3); }
+
+    [data-dir="UP"]    { grid-column: 2; grid-row: 1; }
+    [data-dir="LEFT"]  { grid-column: 1; grid-row: 2; }
+    [data-dir="DOWN"]  { grid-column: 2; grid-row: 2; }
+    [data-dir="RIGHT"] { grid-column: 3; grid-row: 2; }
+
+    footer {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Snake</h1>
+    <div class="score-row">
+      <span>Score: <span id="score">0</span></span>
+      <span>Best: <span id="best">0</span></span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="game" width="400" height="400"></canvas>
+      <div id="overlay" class="overlay hidden">
+        <h2>Game Over</h2>
+        <p>Score: <span id="final-score">0</span></p>
+        <p>Best: <span id="final-best">0</span></p>
+        <button id="play-again" class="btn btn-primary">Jogar novamente</button>
+      </div>
+    </div>
+    <div class="difficulty">
+      <button class="diff-btn" data-speed="150">Fácil</button>
+      <button class="diff-btn active" data-speed="100">Médio</button>
+      <button class="diff-btn" data-speed="60">Difícil</button>
+    </div>
+    <button id="restart" class="btn">Reiniciar</button>
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="d-pad">
+        <button data-dir="UP">↑</button>
+        <button data-dir="LEFT">←</button>
+        <button data-dir="DOWN">↓</button>
+        <button data-dir="RIGHT">→</button>
+      </div>
+    </div>
+    <footer>By AFS</footer>
+  </div>
+  <script>
+    // JS added in subsequent tasks
+  </script>
+</body>
+</html>
