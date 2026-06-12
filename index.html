@@ -276,6 +276,56 @@
         if (this.dirQueue.length < 2) this.dirQueue.push({ x: dx, y: dy });
       }
     };
+
+    const Renderer = {
+      canvas: null,
+      ctx: null,
+
+      init(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.updateScale();
+      },
+
+      updateScale() {
+        const maxW  = Math.min(window.innerWidth - 32, 400);
+        const scale = maxW / 400;
+        this.canvas.style.width  = `${400 * scale}px`;
+        this.canvas.style.height = `${400 * scale}px`;
+      },
+
+      draw(state) {
+        const ctx  = this.ctx;
+        const size = CELL;
+
+        ctx.fillStyle = '#16213e';
+        ctx.fillRect(0, 0, 400, 400);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i <= GRID; i++) {
+          ctx.beginPath(); ctx.moveTo(i * size, 0);   ctx.lineTo(i * size, 400); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i * size);   ctx.lineTo(400, i * size); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#e94560';
+        ctx.beginPath();
+        ctx.arc(
+          state.food.x * size + size / 2,
+          state.food.y * size + size / 2,
+          size / 2 - 2, 0, Math.PI * 2
+        );
+        ctx.fill();
+
+        state.snake.forEach((seg, i) => {
+          ctx.fillStyle = i === 0 ? '#e94560' : '#0f3460';
+          const pad = i === 0 ? 1 : 2;
+          ctx.beginPath();
+          ctx.roundRect(seg.x * size + pad, seg.y * size + pad, size - pad * 2, size - pad * 2, i === 0 ? 4 : 3);
+          ctx.fill();
+        });
+      }
+    };
   </script>
 </body>
 </html>
