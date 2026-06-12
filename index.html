@@ -206,7 +206,74 @@
     <footer>By AFS</footer>
   </div>
   <script>
-    // JS added in subsequent tasks
+    const GRID = 20;
+    const CELL = 20;
+
+    const ScoreManager = {
+      KEY: 'snake_best_score',
+      get() { return parseInt(localStorage.getItem(this.KEY) || '0', 10); },
+      update(score) {
+        if (score > this.get()) { localStorage.setItem(this.KEY, String(score)); return true; }
+        return false;
+      }
+    };
+
+    const GameState = {
+      snake: [],
+      dir: { x: 1, y: 0 },
+      nextDir: { x: 1, y: 0 },
+      food: { x: 0, y: 0 },
+      score: 0,
+      phase: 'playing',
+
+      init() {
+        const cx = Math.floor(GRID / 2);
+        const cy = Math.floor(GRID / 2);
+        this.snake = [
+          { x: cx,     y: cy },
+          { x: cx - 1, y: cy },
+          { x: cx - 2, y: cy }
+        ];
+        this.dir     = { x: 1, y: 0 };
+        this.nextDir = { x: 1, y: 0 };
+        this.score   = 0;
+        this.phase   = 'playing';
+        this.spawnFood();
+      },
+
+      spawnFood() {
+        const occupied = new Set(this.snake.map(s => `${s.x},${s.y}`));
+        let pos;
+        do {
+          pos = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+        } while (occupied.has(`${pos.x},${pos.y}`));
+        this.food = pos;
+      },
+
+      tick() {
+        if (this.phase !== 'playing') return;
+        this.dir = { ...this.nextDir };
+        const head = this.snake[0];
+        const nx = head.x + this.dir.x;
+        const ny = head.y + this.dir.y;
+
+        if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID) { this.phase = 'gameover'; return; }
+        if (this.snake.some(s => s.x === nx && s.y === ny)) { this.phase = 'gameover'; return; }
+
+        this.snake.unshift({ x: nx, y: ny });
+        if (nx === this.food.x && ny === this.food.y) {
+          this.score += 10;
+          this.spawnFood();
+        } else {
+          this.snake.pop();
+        }
+      },
+
+      setDir(dx, dy) {
+        if (dx === -this.dir.x && dy === -this.dir.y) return;
+        this.nextDir = { x: dx, y: dy };
+      }
+    };
   </script>
 </body>
 </html>
