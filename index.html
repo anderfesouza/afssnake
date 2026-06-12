@@ -297,16 +297,20 @@
       draw(state) {
         const ctx  = this.ctx;
         const size = CELL;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
 
         ctx.fillStyle = '#16213e';
-        ctx.fillRect(0, 0, 400, 400);
+        ctx.fillRect(0, 0, w, h);
 
         ctx.strokeStyle = 'rgba(255,255,255,0.03)';
         ctx.lineWidth = 0.5;
+        ctx.beginPath();
         for (let i = 0; i <= GRID; i++) {
-          ctx.beginPath(); ctx.moveTo(i * size, 0);   ctx.lineTo(i * size, 400); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, i * size);   ctx.lineTo(400, i * size); ctx.stroke();
+          ctx.moveTo(i * size, 0);   ctx.lineTo(i * size, h);
+          ctx.moveTo(0, i * size);   ctx.lineTo(w, i * size);
         }
+        ctx.stroke();
 
         ctx.fillStyle = '#e94560';
         ctx.beginPath();
