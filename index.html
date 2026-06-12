@@ -221,7 +221,7 @@
     const GameState = {
       snake: [],
       dir: { x: 1, y: 0 },
-      nextDir: { x: 1, y: 0 },
+      dirQueue: [],
       food: { x: 0, y: 0 },
       score: 0,
       phase: 'playing',
@@ -235,7 +235,7 @@
           { x: cx - 2, y: cy }
         ];
         this.dir     = { x: 1, y: 0 };
-        this.nextDir = { x: 1, y: 0 };
+        this.dirQueue  = [];
         this.score   = 0;
         this.phase   = 'playing';
         this.spawnFood();
@@ -243,6 +243,7 @@
 
       spawnFood() {
         const occupied = new Set(this.snake.map(s => `${s.x},${s.y}`));
+        if (occupied.size >= GRID * GRID) { this.phase = 'won'; return; }
         let pos;
         do {
           pos = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
@@ -252,7 +253,7 @@
 
       tick() {
         if (this.phase !== 'playing') return;
-        this.dir = { ...this.nextDir };
+        if (this.dirQueue.length > 0) this.dir = this.dirQueue.shift();
         const head = this.snake[0];
         const nx = head.x + this.dir.x;
         const ny = head.y + this.dir.y;
@@ -270,8 +271,9 @@
       },
 
       setDir(dx, dy) {
-        if (dx === -this.dir.x && dy === -this.dir.y) return;
-        this.nextDir = { x: dx, y: dy };
+        const last = this.dirQueue.length > 0 ? this.dirQueue[this.dirQueue.length - 1] : this.dir;
+        if (dx === -last.x && dy === -last.y) return;
+        if (this.dirQueue.length < 2) this.dirQueue.push({ x: dx, y: dy });
       }
     };
   </script>
