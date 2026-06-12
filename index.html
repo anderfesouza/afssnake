@@ -374,11 +374,68 @@
       }
     };
 
-    // Temporary stub — replaced in Task 6
     const UI = {
-      showGameOver() {},
-      updateScore() {}
+      updateScore() {
+        document.getElementById('score').textContent = GameState.score;
+        document.getElementById('best').textContent  = ScoreManager.get();
+      },
+
+      showGameOver() {
+        ScoreManager.update(GameState.score);
+        document.getElementById('final-score').textContent = GameState.score;
+        document.getElementById('final-best').textContent  = ScoreManager.get();
+        document.getElementById('best').textContent        = ScoreManager.get();
+        document.getElementById('overlay').classList.remove('hidden');
+      },
+
+      hideGameOver() {
+        document.getElementById('overlay').classList.add('hidden');
+      }
     };
+
+    function startGame() {
+      GameLoop.stop();
+      UI.hideGameOver();
+      GameState.init();
+      UI.updateScore();
+      GameLoop.start();
+    }
+
+    function init() {
+      Renderer.init(document.getElementById('game'));
+      InputHandler.init();
+
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          GameLoop.setSpeed(parseInt(btn.dataset.speed, 10));
+          startGame();
+        });
+      });
+
+      document.getElementById('restart').addEventListener('click', startGame);
+      document.getElementById('play-again').addEventListener('click', startGame);
+
+      document.querySelectorAll('[data-dir]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const map = { UP: [0,-1], DOWN: [0,1], LEFT: [-1,0], RIGHT: [1,0] };
+          const dir = map[btn.dataset.dir];
+          GameState.setDir(dir[0], dir[1]);
+        });
+      });
+
+      const showMobile = () => 'ontouchstart' in window || window.innerWidth <= 600;
+      document.getElementById('mobile-controls').style.display = showMobile() ? 'block' : 'none';
+      window.addEventListener('resize', () => {
+        Renderer.updateScale();
+        document.getElementById('mobile-controls').style.display = showMobile() ? 'block' : 'none';
+      });
+
+      startGame();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
 
     const InputHandler = {
       touchStart: null,
