@@ -184,7 +184,7 @@
     <div class="canvas-wrapper">
       <canvas id="game" width="400" height="400"></canvas>
       <div id="overlay" class="overlay hidden">
-        <h2>Game Over</h2>
+        <h2 id="overlay-title">Game Over</h2>
         <p>Score: <span id="final-score">0</span></p>
         <p>Best: <span id="final-best">0</span></p>
         <button id="play-again" class="btn btn-primary">Jogar novamente</button>
@@ -260,10 +260,14 @@
         const ny = head.y + this.dir.y;
 
         if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID) { this.phase = 'gameover'; return; }
-        if (this.snake.some(s => s.x === nx && s.y === ny)) { this.phase = 'gameover'; return; }
+        const eating = (nx === this.food.x && ny === this.food.y);
+        if (this.snake.some((s, i) => {
+          if (!eating && i === this.snake.length - 1) return false;
+          return s.x === nx && s.y === ny;
+        })) { this.phase = 'gameover'; return; }
 
         this.snake.unshift({ x: nx, y: ny });
-        if (nx === this.food.x && ny === this.food.y) {
+        if (eating) {
           this.score += 10;
           this.spawnFood();
         } else {
@@ -356,15 +360,9 @@
         if (now - this.lastTick >= this.interval) {
           GameState.tick();
           this.lastTick = now;
-          if (GameState.phase === 'gameover') {
+          if (GameState.phase === 'gameover' || GameState.phase === 'won') {
             Renderer.draw(GameState);
-            UI.showGameOver();
-            this.stop();
-            return;
-          }
-          if (GameState.phase === 'won') {
-            Renderer.draw(GameState);
-            UI.showGameOver();
+            UI.showGameOver(GameState.phase);
             this.stop();
             return;
           }
@@ -425,9 +423,10 @@
         document.getElementById('score').textContent = GameState.score;
       },
 
-      showGameOver() {
+      showGameOver(phase) {
         ScoreManager.update(GameState.score);
         this.refreshBest();
+        document.getElementById('overlay-title').textContent = phase === 'won' ? 'Você Venceu!' : 'Game Over';
         document.getElementById('final-score').textContent = GameState.score;
         document.getElementById('final-best').textContent  = this.cachedBest;
         document.getElementById('overlay').classList.remove('hidden');
